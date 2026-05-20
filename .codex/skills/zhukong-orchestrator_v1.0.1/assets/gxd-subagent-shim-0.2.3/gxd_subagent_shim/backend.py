@@ -127,7 +127,13 @@ def run_capture(
 ) -> RunResult:
     start = utc_now()
     try:
-        proc = subprocess.Popen(list(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        proc = subprocess.Popen(
+            list(cmd),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            bufsize=0,
+        )
     except FileNotFoundError as e:
         end = utc_now()
         dur_ms = int((end - start).total_seconds() * 1000)
@@ -206,11 +212,11 @@ def build_backend_cmd(backend: str, action: str, prompt: str, thread_id: str | N
             return [
                 codex_bin(),
                 "exec",
+                "resume",
                 "--dangerously-bypass-approvals-and-sandbox",
                 "--json",
-                prompt,
-                "resume",
                 thread_id,
+                prompt,
             ]
         raise RuntimeError(f"Unknown action for codex: {action}")
 

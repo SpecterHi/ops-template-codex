@@ -15,6 +15,13 @@
 <SKILL_ROOT>/assets/bin/gxd-subagent-shim resume "<JSON>" <thread_id> --backend codex --run-id <RUN_ID> --task-id <TASK_ID> --step-id S1
 ```
 
+Codex backend details:
+
+- `create` internally runs `codex exec --json <prompt>`.
+- `resume` internally runs `codex exec resume --json <thread_id> <prompt>`.
+- Current Codex CLI emits JSONL; the shim extracts `thread_id` from the `thread.started` event.
+- The shim closes backend stdin to prevent Codex from appending accidental `<stdin>` input.
+
 注意：
 
 - `SKILL_ROOT` = `SKILL.md` 所在目录。

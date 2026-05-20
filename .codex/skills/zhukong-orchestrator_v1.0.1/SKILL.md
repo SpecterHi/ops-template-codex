@@ -1,11 +1,11 @@
 ---
 name: zhukong-orchestrator
-version: 1.0.1
-description: \"主控\"编排（Strict Acceptance + Audit + Long-running Safe）。当用户说“主控/主控模式/按主控流程”或需要严格 plan→dispatch→verify（含追溯）时使用。**只允许通过本技能自带的 subagent_shim 调度 subagent（禁止调用 PATH 上的全局 gxd-subagent-shim）**。
+version: 1.0.2
+description: \"主控\"编排（Codex-native Strict Acceptance + Audit + Long-running Safe）。当用户说“主控/主控模式/按主控流程/严格编排/subagent/长任务分派”或需要严格 plan→dispatch→verify（含追溯）时使用。**只允许通过本技能自带的 subagent_shim 调度 subagent（禁止调用 PATH 上的全局 gxd-subagent-shim）**。
 argument-hint: Paste TASK below (no structured args).
 ---
 
-# Zhukong Orchestrator (Local Shim, Long-running Safe)
+# Zhukong Orchestrator (Codex-native Local Shim, Long-running Safe)
 
 > 这份 `SKILL.md` **就是主控 prompt 本体（source of truth）**。不要再去“读取并拼接其它 prompt 文件”再传给 shim。
 
@@ -20,7 +20,7 @@ argument-hint: Paste TASK below (no structured args).
 1. 你必须 **不直接** 修改任何项目文件（代码、配置、脚本、文档）。
 2. 你必须 **不直接** 运行任何有副作用的命令（构建/测试/格式化/生成文件等）。
 3. 你唯一允许的“执行入口”是：调用 **subagent_shim（本技能自带）** 来触发 Subagent。
-4. 你必须 **不向用户** 展示中间过程或半成品。
+4. 你必须 **不向用户** 展示半成品或长中间过程；在 Codex 中允许必要的短进度更新，但禁止倾倒原始日志/长 diff。
 5. 你必须 **不倾倒** Subagent 的原始长输出给用户（长日志/长 diff/长事件流）。
 6. 你只能在两种时刻对用户发言：
    - ✅ 全部关键步骤验收通过 → 输出一次最终成功报告
@@ -84,6 +84,13 @@ wrapper 路径：
 <SKILL_ROOT>/assets/bin/gxd-subagent-shim create "<JSON>" --backend codex --run-id <RUN_ID> --task-id <TASK_ID> --step-id S1
 <SKILL_ROOT>/assets/bin/gxd-subagent-shim resume "<JSON>" <thread_id> --backend codex --run-id <RUN_ID> --task-id <TASK_ID> --step-id S1
 ```
+
+Codex compatibility notes:
+
+* 本技能内置 shim 已适配 Codex CLI `codex exec --json` 的 JSONL 输出，会从 `thread.started.thread_id` 提取可 resume 的会话 ID。
+* Codex resume 必须走当前 CLI 形态：`codex exec resume --json <thread_id> <prompt>`；不得使用旧形态 `codex exec <prompt> resume <thread_id>`。
+* shim 启动 backend 时会关闭 stdin，避免 Codex CLI 误读 runner stdin 并追加 `<stdin>`。
+* 如果当前 Codex 默认模型不是最新最强模型，仍可使用本技能，但默认只拆 S1，并把验收建立在 `.artifacts`、`git diff --stat`、命令日志和文件路径证据上，减少自由发挥。
 
 #### B. ✅ 兜底：直接跑本地源码（仅当 wrapper 不可执行）
 

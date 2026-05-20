@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gxd-subagent-shim"
-version = "0.2.3"
+version = "0.2.3.post1"
 description = "Stdlib-only runner shim for codex / claude-code style backends."
 readme = "README.md"
 requires-python = ">=3.9"

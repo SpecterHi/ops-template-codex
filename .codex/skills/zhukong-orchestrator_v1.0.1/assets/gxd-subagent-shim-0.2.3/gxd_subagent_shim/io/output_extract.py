@@ -35,6 +35,15 @@ def extract_thread_id(payload: Any) -> str | None:
                 v = nested.get(k)
                 if isinstance(v, str) and v.strip():
                     return v.strip()
+        for v in payload.values():
+            found = extract_thread_id(v)
+            if found:
+                return found
+    elif isinstance(payload, list):
+        for item in payload:
+            found = extract_thread_id(item)
+            if found:
+                return found
     return None
 
 
@@ -44,6 +53,11 @@ def extract_model(payload: Any) -> str | None:
 
 def extract_text_output(payload: Any) -> str | None:
     """Heuristic extraction of human-visible assistant output."""
+    if isinstance(payload, list):
+        parts = [extract_text_output(item) for item in payload]
+        text = "\n\n".join(part for part in parts if part)
+        return text.strip() or None
+
     direct = deep_find_first_str(payload, keys=("output_text", "output", "text", "completion", "final", "answer"))
     if direct:
         return direct

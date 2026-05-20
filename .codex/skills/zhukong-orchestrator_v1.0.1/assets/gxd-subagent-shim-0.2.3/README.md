@@ -1,6 +1,13 @@
-# gxd_subagent_shim（重构版）
+# gxd_subagent_shim（Codex-compatible refactor）
 
 这是对原始 `subagent_shim.py` 的“拆分 + 风险隔离 + 可扩展”重构版本（仍然 **只依赖 Python 标准库**）。
+
+## Codex CLI 兼容性
+
+- `create` 使用 `codex exec --json <prompt>`。
+- `resume` 使用当前 Codex CLI 形态：`codex exec resume --json <thread_id> <prompt>`。
+- Codex JSONL 输出中的 `thread.started.thread_id` 会被解析并写入 artifacts，供后续 resume 使用。
+- backend 子进程 stdin 会显式关闭，避免 Codex CLI 误读 runner stdin。
 
 ## 兼容性
 
